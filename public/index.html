@@ -1,78 +1,161 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LINK AI — Smart Link Manager</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">L</span><div><b>LINK AI</b><small>SMART LINK MANAGER</small></div></div>
-      <nav>
-        <a class="active" href="#dashboard">▦ &nbsp; Dashboard</a>
-        <a href="#analytics">◫ &nbsp; Analytics</a>
-        <a href="#security">◇ &nbsp; Security</a>
-        <a href="#settings">⚙ &nbsp; Settings</a>
-      </nav>
-      <div class="side-note"><span class="dot"></span> Personal workspace</div>
-    </aside>
-    <main>
-      <header class="topbar"><div><span class="eyebrow">WORKSPACE / OVERVIEW</span><h1>Dashboard</h1></div><button class="outline" id="logoutBtn">Lock dashboard</button></header>
-      <section id="loginPanel" class="panel login">
-        <div class="section-head"><div><span class="eyebrow">ADMIN ACCESS</span><h2>Welcome back</h2><p>Enter the Worker secret you configured as ADMIN_PASSWORD.</p></div></div>
-        <form id="loginForm" class="login-row"><input id="password" type="password" placeholder="Admin password" required><button class="primary">Unlock</button></form>
-        <p id="loginMessage" class="message"></p>
-      </section>
-      <div id="app" hidden>
-        <section class="stats">
-          <article class="stat"><span>LINKS CREATED</span><strong id="totalLinks">0</strong><small>All saved short links</small></article>
-          <article class="stat"><span>TOTAL CLICKS</span><strong id="totalClicks">0</strong><small>Recorded visits</small></article>
-          <article class="stat"><span>LINKS CLICKED</span><strong id="clickedLinks">0</strong><small>Distinct links with visits</small></article>
-          <article class="stat"><span>LINK LIMIT</span><strong>20–30</strong><small>Designed for personal daily use</small></article>
-        </section>
-        <section class="panel" id="dashboard">
-          <div class="section-head"><div><span class="eyebrow">CREATE</span><h2>Create your short link</h2><p>Paste the final destination URL. The service type is a label; use the real translator URL you want visitors to open.</p></div></div>
-          <form id="createForm" class="create-grid">
-            <label>Link title<input id="title" placeholder="Example: English article"></label>
-            <label>Link type<select id="kind"><option value="simple">Simple Link</option><option value="google">Google Translate</option><option value="microsoft">Microsoft Translator</option><option value="yandex">Yandex Translate</option></select></label>
-            <label class="wide">Destination URL<input id="destination" type="url" placeholder="https://..." required></label>
-            <div class="wide actions"><button class="primary">Create short link</button><span id="createMessage" class="message"></span></div>
-          </form>
-          <div id="createdResult" class="created" hidden></div>
-        </section>
-        <section class="panel">
-          <div class="section-head split"><div><span class="eyebrow">LIBRARY</span><h2>Your links</h2><p>Edit a destination without changing its short code.</p></div><input id="search" class="search" placeholder="Search links..."></div>
-          <div class="table-wrap"><table><thead><tr><th>LINK</th><th>TYPE</th><th>CLICKS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="linksBody"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
-        </section>
-        <section class="panel" id="analytics">
-          <div class="section-head"><div><span class="eyebrow">INSIGHTS</span><h2>Analytics</h2><p>Click recording is best-effort and runs separately from redirects.</p></div><button class="outline" id="refreshAnalytics">Refresh</button></div>
-          <div id="analyticsSummary" class="analytics-summary">Analytics will appear here.</div>
-          <div id="topLinks" class="top-links"></div>
-        </section>
-        <section class="panel" id="security">
-          <div class="section-head"><div><span class="eyebrow">SECURITY</span><h2>Access protection</h2><p>The dashboard API requires the ADMIN_PASSWORD Worker secret. Never publish that secret in GitHub.</p></div></div>
-        </section>
-        <section class="panel" id="settings">
-          <div class="section-head"><div><span class="eyebrow">SETTINGS</span><h2>Custom domain</h2><p>After deployment, attach your domain in Cloudflare Workers → Settings → Domains & Routes.</p></div></div>
-        </section>
+  <div class="app-shell">
+    <!-- Top Blue Header -->
+    <header class="top-header">
+      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🔗</div>
+        <div>
+          <h1>LINK AI</h1>
+          <p>Smart Link Manager</p>
+        </div>
       </div>
-      <footer>LINK AI <span>•</span> Personal Smart Link Manager</footer>
+      <button id="profileBtn" class="icon-btn avatar-btn" aria-label="Profile">👤</button>
+    </header>
+
+    <main class="container">
+      <!-- Quick Type Cards -->
+      <section class="type-grid" aria-label="Link Types">
+        <button class="type-card active" data-type="simple">
+          <span class="type-icon simple">🔗</span>
+          <span class="type-label">Simple Link</span>
+          <span class="type-arrow">→</span>
+        </button>
+        <button class="type-card" data-type="google">
+          <span class="type-icon google">G</span>
+          <span class="type-label">Google Translate</span>
+          <span class="type-arrow">→</span>
+        </button>
+        <button class="type-card" data-type="microsoft">
+          <span class="type-icon msft">⊞</span>
+          <span class="type-label">Microsoft Translator</span>
+          <span class="type-arrow">→</span>
+        </button>
+        <button class="type-card" data-type="yandex">
+          <span class="type-icon yandex">Y</span>
+          <span class="type-label">Yandex Translate</span>
+          <span class="type-arrow">→</span>
+        </button>
+      </section>
+
+      <!-- Create Short Link Card -->
+      <section class="card create-card" data-tab="dashboard">
+        <div class="card-header">
+          <span class="card-badge">🔗</span>
+          <h2>Create Your Short Link</h2>
+        </div>
+
+        <form id="createLinkForm" class="link-form">
+          <div class="input-wrap">
+            <span class="input-icon">🔗</span>
+            <input
+              id="longUrlInput"
+              type="url"
+              placeholder="Enter your long URL here..."
+              required
+            />
+          </div>
+
+          <div class="input-wrap">
+            <input
+              id="titleInput"
+              type="text"
+              placeholder="Link title (optional)"
+            />
+          </div>
+
+          <button type="submit" id="createBtn" class="primary-btn">
+            ✨ Create Short Link
+          </button>
+        </form>
+        <p id="statusMsg" class="status-msg" role="status"></p>
+      </section>
+
+      <!-- Links Table Card -->
+      <section class="card links-card" data-tab="dashboard">
+        <div class="card-header space-between">
+          <div class="title-group">
+            <span class="card-badge">📊</span>
+            <h2>Your Links</h2>
+          </div>
+          <button id="viewAllBtn" class="ghost-btn" type="button">View All →</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Short Link</th>
+                <th>Type</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="linksTableBody">
+              <tr>
+                <td>1</td>
+                <td class="link-cell">🔗 yourdomain.com/abc123</td>
+                <td><span class="pill simple">Simple</span></td>
+                <td>Dec 21, 2026</td>
+                <td class="actions-cell">
+                  <button class="mini-btn" title="Copy">📋</button>
+                  <button class="mini-btn" title="Edit">✏️</button>
+                  <button class="mini-btn" title="Toggle">⏯</button>
+                  <button class="mini-btn danger" title="Delete">🗑</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Secondary Tab Panels (wired to existing backend/views) -->
+      <section class="card hidden" id="tab-analytics">
+        <h2>Analytics</h2>
+        <div id="analyticsContent" class="muted">Loading analytics...</div>
+      </section>
+
+      <section class="card hidden" id="tab-security">
+        <h2>Security</h2>
+        <p class="muted">Manage redirect protection, link status toggles, and domain safety.</p>
+      </section>
+
+      <section class="card hidden" id="tab-settings">
+        <h2>Settings</h2>
+        <p class="muted">Default domain, API session, and account preferences.</p>
+      </section>
     </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-item active" data-target="dashboard">
+        <span class="nav-icon">🏠</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-target="analytics">
+        <span class="nav-icon">📊</span>
+        <span>Analytics</span>
+      </button>
+      <button class="nav-item" data-target="security">
+        <span class="nav-icon">🛡️</span>
+        <span>Security</span>
+      </button>
+      <button class="nav-item" data-target="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
   </div>
-  <dialog id="editDialog">
-    <form id="editForm" method="dialog">
-      <div class="section-head"><div><span class="eyebrow">EDIT DESTINATION</span><h2>Update link</h2><p>The short code stays the same.</p></div><button type="button" class="icon-btn" id="closeDialog">×</button></div>
-      <input id="editCode" type="hidden">
-      <label>Title<input id="editTitle"></label>
-      <label>Type<select id="editKind"><option value="simple">Simple Link</option><option value="google">Google Translate</option><option value="microsoft">Microsoft Translator</option><option value="yandex">Yandex Translate</option></select></label>
-      <label>Destination URL<input id="editDestination" type="url" required></label>
-      <div class="actions"><button class="primary">Save changes</button><button type="button" class="outline" id="cancelEdit">Cancel</button></div>
-      <p id="editMessage" class="message"></p>
-    </form>
-  </dialog>
-  <script src="/app.js"></script>
+
+  <script src="app.js"></script>
 </body>
 </html>
