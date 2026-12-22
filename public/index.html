@@ -1,161 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1456d6">
   <title>LINK AI — Smart Link Manager</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Blue Header -->
-    <header class="top-header">
-      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+    <header class="topbar">
+      <button class="icon-btn" aria-label="Menu">☰</button>
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">🔗</div>
+        <span class="chain-icon">🔗</span>
         <div>
           <h1>LINK AI</h1>
           <p>Smart Link Manager</p>
         </div>
       </div>
-      <button id="profileBtn" class="icon-btn avatar-btn" aria-label="Profile">👤</button>
+      <button id="logoutBtn" class="icon-btn profile-btn" title="Lock dashboard" aria-label="Lock dashboard">👤</button>
     </header>
 
-    <main class="container">
-      <!-- Quick Type Cards -->
-      <section class="type-grid" aria-label="Link Types">
-        <button class="type-card active" data-type="simple">
+    <section id="loginPanel" class="panel login-panel">
+      <h2>Welcome back</h2>
+      <p>Enter the Worker secret you configured as ADMIN_PASSWORD.</p>
+      <form id="loginForm" class="login-form">
+        <input id="password" type="password" placeholder="Admin password" required>
+        <button class="primary-btn">Unlock</button>
+      </form>
+      <p id="loginMessage" class="message"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="type-cards">
+        <button type="button" class="type-card" data-kind="simple">
           <span class="type-icon simple">🔗</span>
-          <span class="type-label">Simple Link</span>
-          <span class="type-arrow">→</span>
+          <span class="type-label">Simple<br>Link</span>
+          <span class="arrow">→</span>
         </button>
-        <button class="type-card" data-type="google">
+        <button type="button" class="type-card" data-kind="google">
           <span class="type-icon google">G</span>
-          <span class="type-label">Google Translate</span>
-          <span class="type-arrow">→</span>
+          <span class="type-label">Google<br>Translate</span>
+          <span class="arrow">→</span>
         </button>
-        <button class="type-card" data-type="microsoft">
-          <span class="type-icon msft">⊞</span>
-          <span class="type-label">Microsoft Translator</span>
-          <span class="type-arrow">→</span>
+        <button type="button" class="type-card" data-kind="microsoft">
+          <span class="type-icon microsoft">⊞</span>
+          <span class="type-label">Microsoft<br>Translator</span>
+          <span class="arrow">→</span>
         </button>
-        <button class="type-card" data-type="yandex">
+        <button type="button" class="type-card" data-kind="yandex">
           <span class="type-icon yandex">Y</span>
-          <span class="type-label">Yandex Translate</span>
-          <span class="type-arrow">→</span>
+          <span class="type-label">Yandex<br>Translate</span>
+          <span class="arrow">→</span>
         </button>
       </section>
 
-      <!-- Create Short Link Card -->
-      <section class="card create-card" data-tab="dashboard">
-        <div class="card-header">
-          <span class="card-badge">🔗</span>
-          <h2>Create Your Short Link</h2>
-        </div>
-
-        <form id="createLinkForm" class="link-form">
-          <div class="input-wrap">
-            <span class="input-icon">🔗</span>
-            <input
-              id="longUrlInput"
-              type="url"
-              placeholder="Enter your long URL here..."
-              required
-            />
-          </div>
-
-          <div class="input-wrap">
-            <input
-              id="titleInput"
-              type="text"
-              placeholder="Link title (optional)"
-            />
-          </div>
-
-          <button type="submit" id="createBtn" class="primary-btn">
-            ✨ Create Short Link
-          </button>
+      <section class="panel create-panel" id="dashboard">
+        <h2><span class="chain-icon small">🔗</span> Create Your Short Link</h2>
+        <form id="createForm" class="create-form">
+          <input id="title" placeholder="Link title (optional)">
+          <select id="kind">
+            <option value="simple">Simple Link</option>
+            <option value="google">Google Translate</option>
+            <option value="microsoft">Microsoft Translator</option>
+            <option value="yandex">Yandex Translate</option>
+          </select>
+          <input id="destination" type="url" placeholder="Enter your long URL here..." required>
+          <button class="primary-btn big">✨ Create Short Link</button>
+          <span id="createMessage" class="message"></span>
         </form>
-        <p id="statusMsg" class="status-msg" role="status"></p>
+        <div id="createdResult" class="created" hidden></div>
       </section>
 
-      <!-- Links Table Card -->
-      <section class="card links-card" data-tab="dashboard">
-        <div class="card-header space-between">
-          <div class="title-group">
-            <span class="card-badge">📊</span>
-            <h2>Your Links</h2>
-          </div>
-          <button id="viewAllBtn" class="ghost-btn" type="button">View All →</button>
-        </div>
+      <section class="panel stats-panel">
+        <div class="stat"><span>Links Created</span><strong id="totalLinks">0</strong></div>
+        <div class="stat"><span>Total Clicks</span><strong id="totalClicks">0</strong></div>
+        <div class="stat"><span>Links Clicked</span><strong id="clickedLinks">0</strong></div>
+        <div class="stat"><span>Link Limit</span><strong>20–30</strong></div>
+      </section>
 
+      <section class="panel links-panel">
+        <div class="links-head">
+          <h2>📊 Your Links</h2>
+          <input id="search" placeholder="Search links...">
+        </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Short Link</th>
-                <th>Type</th>
-                <th>Created</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="linksTableBody">
-              <tr>
-                <td>1</td>
-                <td class="link-cell">🔗 yourdomain.com/abc123</td>
-                <td><span class="pill simple">Simple</span></td>
-                <td>Dec 21, 2026</td>
-                <td class="actions-cell">
-                  <button class="mini-btn" title="Copy">📋</button>
-                  <button class="mini-btn" title="Edit">✏️</button>
-                  <button class="mini-btn" title="Toggle">⏯</button>
-                  <button class="mini-btn danger" title="Delete">🗑</button>
-                </td>
-              </tr>
-            </tbody>
+            <thead><tr><th>Link</th><th>Type</th><th>Clicks</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="linksBody"><tr><td colspan="5">Loading...</td></tr></tbody>
           </table>
         </div>
       </section>
 
-      <!-- Secondary Tab Panels (wired to existing backend/views) -->
-      <section class="card hidden" id="tab-analytics">
-        <h2>Analytics</h2>
-        <div id="analyticsContent" class="muted">Loading analytics...</div>
+      <section class="panel" id="analytics">
+        <h2>◫ Analytics</h2>
+        <p class="muted">Click recording is best-effort and runs separately from redirects.</p>
+        <button class="outline-btn" id="refreshAnalytics">Refresh</button>
+        <div id="analyticsSummary" class="analytics-summary">Analytics will appear here.</div>
+        <div id="topLinks" class="top-links"></div>
       </section>
 
-      <section class="card hidden" id="tab-security">
-        <h2>Security</h2>
-        <p class="muted">Manage redirect protection, link status toggles, and domain safety.</p>
+      <section class="panel" id="security">
+        <h2>◇ Security</h2>
+        <p class="muted">The dashboard API requires the ADMIN_PASSWORD Worker secret. Never publish that secret in GitHub.</p>
       </section>
 
-      <section class="card hidden" id="tab-settings">
-        <h2>Settings</h2>
-        <p class="muted">Default domain, API session, and account preferences.</p>
+      <section class="panel" id="settings">
+        <h2>⚙ Settings</h2>
+        <p class="muted">After deployment, attach your domain in Cloudflare Workers → Settings → Domains & Routes.</p>
       </section>
-    </main>
+    </div>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="Primary Navigation">
-      <button class="nav-item active" data-target="dashboard">
-        <span class="nav-icon">🏠</span>
-        <span>Dashboard</span>
-      </button>
-      <button class="nav-item" data-target="analytics">
-        <span class="nav-icon">📊</span>
-        <span>Analytics</span>
-      </button>
-      <button class="nav-item" data-target="security">
-        <span class="nav-icon">🛡️</span>
-        <span>Security</span>
-      </button>
-      <button class="nav-item" data-target="settings">
-        <span class="nav-icon">⚙️</span>
-        <span>Settings</span>
-      </button>
-    </nav>
+    <footer>LINK AI <span>•</span> Personal Smart Link Manager</footer>
   </div>
 
-  <script src="app.js"></script>
+  <nav class="bottom-nav">
+    <a href="#dashboard" class="nav-item active" data-target="dashboard"><span>🏠</span>Dashboard</a>
+    <a href="#analytics" class="nav-item" data-target="analytics"><span>📊</span>Analytics</a>
+    <a href="#security" class="nav-item" data-target="security"><span>🛡️</span>Security</a>
+    <a href="#settings" class="nav-item" data-target="settings"><span>⚙️</span>Settings</a>
+  </nav>
+
+  <dialog id="editDialog">
+    <form id="editForm" method="dialog">
+      <div class="section-head"><h2>Update link</h2><button type="button" class="icon-btn" id="closeDialog">×</button></div>
+      <p class="muted">The short code stays the same.</p>
+      <input id="editCode" type="hidden">
+      <label>Title<input id="editTitle"></label>
+      <label>Type<select id="editKind">
+        <option value="simple">Simple Link</option>
+        <option value="google">Google Translate</option>
+        <option value="microsoft">Microsoft Translator</option>
+        <option value="yandex">Yandex Translate</option>
+      </select></label>
+      <label>Destination URL<input id="editDestination" type="url" required></label>
+      <div class="actions">
+        <button class="primary-btn">Save changes</button>
+        <button type="button" class="outline-btn" id="cancelEdit">Cancel</button>
+      </div>
+      <p id="editMessage" class="message"></p>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+  <script>
+    document.querySelectorAll('.type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById('kind').value = card.dataset.kind;
+        document.getElementById('destination').focus();
+        document.querySelector('.create-panel').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  </script>
 </body>
 </html>
