@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>LINK AI — Smart Link Manager</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">L</span><div><b>LINK AI</b><small>SMART LINK MANAGER</small></div></div>
+      <nav>
+        <a class="active" href="#dashboard">▦ &nbsp; Dashboard</a>
+        <a href="#analytics">◫ &nbsp; Analytics</a>
+        <a href="#security">◇ &nbsp; Security</a>
+        <a href="#settings">⚙ &nbsp; Settings</a>
+      </nav>
+      <div class="side-note"><span class="dot"></span> Personal workspace</div>
+    </aside>
+    <main>
+      <header class="topbar"><div><span class="eyebrow">WORKSPACE / OVERVIEW</span><h1>Dashboard</h1></div><button class="outline" id="logoutBtn">Lock dashboard</button></header>
+      <section id="loginPanel" class="panel login">
+        <div class="section-head"><div><span class="eyebrow">ADMIN ACCESS</span><h2>Welcome back</h2><p>Enter the Worker secret you configured as ADMIN_PASSWORD.</p></div></div>
+        <form id="loginForm" class="login-row"><input id="password" type="password" placeholder="Admin password" required><button class="primary">Unlock</button></form>
+        <p id="loginMessage" class="message"></p>
+      </section>
+      <div id="app" hidden>
+        <section class="stats">
+          <article class="stat"><span>LINKS CREATED</span><strong id="totalLinks">0</strong><small>All saved short links</small></article>
+          <article class="stat"><span>TOTAL CLICKS</span><strong id="totalClicks">0</strong><small>Recorded visits</small></article>
+          <article class="stat"><span>LINKS CLICKED</span><strong id="clickedLinks">0</strong><small>Distinct links with visits</small></article>
+          <article class="stat"><span>LINK LIMIT</span><strong>20–30</strong><small>Designed for personal daily use</small></article>
+        </section>
+        <section class="panel" id="dashboard">
+          <div class="section-head"><div><span class="eyebrow">CREATE</span><h2>Create your short link</h2><p>Paste the final destination URL. The service type is a label; use the real translator URL you want visitors to open.</p></div></div>
+          <form id="createForm" class="create-grid">
+            <label>Link title<input id="title" placeholder="Example: English article"></label>
+            <label>Link type<select id="kind"><option value="simple">Simple Link</option><option value="google">Google Translate</option><option value="microsoft">Microsoft Translator</option><option value="yandex">Yandex Translate</option></select></label>
+            <label class="wide">Destination URL<input id="destination" type="url" placeholder="https://..." required></label>
+            <div class="wide actions"><button class="primary">Create short link</button><span id="createMessage" class="message"></span></div>
+          </form>
+          <div id="createdResult" class="created" hidden></div>
+        </section>
+        <section class="panel">
+          <div class="section-head split"><div><span class="eyebrow">LIBRARY</span><h2>Your links</h2><p>Edit a destination without changing its short code.</p></div><input id="search" class="search" placeholder="Search links..."></div>
+          <div class="table-wrap"><table><thead><tr><th>LINK</th><th>TYPE</th><th>CLICKS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="linksBody"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+        </section>
+        <section class="panel" id="analytics">
+          <div class="section-head"><div><span class="eyebrow">INSIGHTS</span><h2>Analytics</h2><p>Click recording is best-effort and runs separately from redirects.</p></div><button class="outline" id="refreshAnalytics">Refresh</button></div>
+          <div id="analyticsSummary" class="analytics-summary">Analytics will appear here.</div>
+          <div id="topLinks" class="top-links"></div>
+        </section>
+        <section class="panel" id="security">
+          <div class="section-head"><div><span class="eyebrow">SECURITY</span><h2>Access protection</h2><p>The dashboard API requires the ADMIN_PASSWORD Worker secret. Never publish that secret in GitHub.</p></div></div>
+        </section>
+        <section class="panel" id="settings">
+          <div class="section-head"><div><span class="eyebrow">SETTINGS</span><h2>Custom domain</h2><p>After deployment, attach your domain in Cloudflare Workers → Settings → Domains & Routes.</p></div></div>
+        </section>
+      </div>
+      <footer>LINK AI <span>•</span> Personal Smart Link Manager</footer>
+    </main>
+  </div>
+  <dialog id="editDialog">
+    <form id="editForm" method="dialog">
+      <div class="section-head"><div><span class="eyebrow">EDIT DESTINATION</span><h2>Update link</h2><p>The short code stays the same.</p></div><button type="button" class="icon-btn" id="closeDialog">×</button></div>
+      <input id="editCode" type="hidden">
+      <label>Title<input id="editTitle"></label>
+      <label>Type<select id="editKind"><option value="simple">Simple Link</option><option value="google">Google Translate</option><option value="microsoft">Microsoft Translator</option><option value="yandex">Yandex Translate</option></select></label>
+      <label>Destination URL<input id="editDestination" type="url" required></label>
+      <div class="actions"><button class="primary">Save changes</button><button type="button" class="outline" id="cancelEdit">Cancel</button></div>
+      <p id="editMessage" class="message"></p>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
