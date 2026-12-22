@@ -10,4 +10,4 @@ database_id = "9b8d0733-a914-44d0-97de-ad1a02f80260"
 # Optional fallback cache. Create a KV namespace before enabling it.
 # [[kv_namespaces]]
 # binding = "LINKS_KV"
-# id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+# id = "9e2d074aa39a4d6eaa00cdee7b45f414"
