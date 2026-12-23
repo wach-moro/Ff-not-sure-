@@ -36,9 +36,14 @@ function escapeHtml(s) {
 function typeName(k) {
   return ({ simple:"Simple", google:"Google Translate", microsoft:"Microsoft", yandex:"Yandex" })[k] || k;
 }
+function wrapForKind(kind, destination) {
+  if (kind === "google") return `https://translate.google.com/translate?sl=auto&tl=en&u=${destination}`;
+  if (kind === "microsoft") return `https://www.bing.com/translator?from=auto&to=en&a=${destination}`;
+  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${destination}`;
+  return destination;
+}
 function linkFor(row) {
-  // The server resolves the code from D1; this query suffix follows the requested visual pattern.
-  return `${location.origin}/${row.code}?${row.destination_url}`;
+  return `${location.origin}/${row.code}?${wrapForKind(row.kind, row.destination_url)}`;
 }
 function renderLinks() {
   const q = $("search").value.toLowerCase();
@@ -130,4 +135,3 @@ $("refreshAnalytics").addEventListener("click", loadAnalytics);
 if (token) {
   request("/api/links").then(showApp).catch(() => lock());
 }
-
