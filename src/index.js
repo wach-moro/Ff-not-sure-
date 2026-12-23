@@ -18,11 +18,17 @@ function authorized(request, env) {
   const token = request.headers.get("authorization") || "";
   return Boolean(env.ADMIN_PASSWORD) && token === `Bearer ${env.ADMIN_PASSWORD}`;
 }
-function publicLink(request, code, destination) {
+function wrapForKind(kind, destination) {
+  if (kind === "google") return `https://translate.google.com/translate?sl=auto&tl=en&u=${destination}`;
+  if (kind === "microsoft") return `https://www.bing.com/translator?from=auto&to=en&a=${destination}`;
+  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${destination}`;
+  return destination;
+}
+function publicLink(request, code, destination, kind) {
   const origin = new URL(request.url).origin;
   // The query suffix mirrors the requested display format. Redirect resolution
   // always uses the saved destination in D1, not this user-controlled query.
-  return `${origin}/${code}?${destination}`;
+  return `${origin}/${code}?${wrapForKind(kind, destination)}`;
 }
 async function cacheLink(env, row) {
   if (!env.LINKS_KV) return;
@@ -67,7 +73,7 @@ async function api(request, env, ctx, url) {
     }
     const row = { code, title, kind, destination_url: destination, enabled: 1 };
     ctx.waitUntil(cacheLink(env, row));
-    return json({ ...row, short_url: publicLink(request, code, destination) }, 201);
+    return json({ ...row, short_url: publicLink(request, code, destination, kind) }, 201);
   }
 
   const match = url.pathname.match(/^\/api\/links\/([A-Z0-9]+)$/);
@@ -83,7 +89,7 @@ async function api(request, env, ctx, url) {
     ).bind(title, kind, destination, match[1]).run();
     if (!result.meta.changes) return json({ error: "Link not found." }, 404);
     ctx.waitUntil(cacheLink(env, { code: match[1], destination_url: destination, enabled: 1 }));
-    return json({ ok: true, code: match[1], short_url: publicLink(request, match[1], destination) });
+    return json({ ok: true, code: match[1], short_url: publicLink(request, match[1], destination, kind) });
   }
 
   if (match && request.method === "PATCH") {
