@@ -36,14 +36,29 @@ function escapeHtml(s) {
 function typeName(k) {
   return ({ simple:"Simple", google:"Google Translate", microsoft:"Microsoft", yandex:"Yandex" })[k] || k;
 }
-function wrapForKind(kind, destination) {
-  if (kind === "google") return `https://translate.google.com/translate?sl=auto&tl=en&u=${destination}`;
-  if (kind === "microsoft") return `https://www.bing.com/translator?from=auto&to=en&a=${destination}`;
-  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${destination}`;
-  return destination;
+// Deterministic "display-only" code derived from the real short code.
+// Must stay identical to the same function in src/index.js.
+function altCode(code) {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let h = 0;
+  for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  let out = "";
+  for (let i = 0; i < 7; i++) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    out += alphabet[h % alphabet.length];
+  }
+  return out;
+}
+function wrapForKind(kind, code) {
+  const alt = altCode(code);
+  if (kind === "google") return `https://translate.google.com/translate?u=${alt}`;
+  if (kind === "microsoft") return `https://www.bing.com/translator?a=${alt}`;
+  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${alt}`;
+  return "";
 }
 function linkFor(row) {
-  return `${location.origin}/${row.code}?${wrapForKind(row.kind, row.destination_url)}`;
+  const wrap = wrapForKind(row.kind, row.code);
+  return wrap ? `${location.origin}/${row.code}?${wrap}` : `${location.origin}/${row.code}`;
 }
 function renderLinks() {
   const q = $("search").value.toLowerCase();
