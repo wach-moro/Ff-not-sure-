@@ -18,17 +18,31 @@ function authorized(request, env) {
   const token = request.headers.get("authorization") || "";
   return Boolean(env.ADMIN_PASSWORD) && token === `Bearer ${env.ADMIN_PASSWORD}`;
 }
-function wrapForKind(kind, destination) {
-  if (kind === "google") return `https://translate.google.com/translate?sl=auto&tl=en&u=${destination}`;
-  if (kind === "microsoft") return `https://www.bing.com/translator?from=auto&to=en&a=${destination}`;
-  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${destination}`;
-  return destination;
+// Deterministic "display-only" code derived from the real short code.
+// Same input always gives the same output, so app.js and the Worker always match.
+function altCode(code) {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let h = 0;
+  for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  let out = "";
+  for (let i = 0; i < 7; i++) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    out += alphabet[h % alphabet.length];
+  }
+  return out;
 }
-function publicLink(request, code, destination, kind) {
+function wrapForKind(kind, code) {
+  const alt = altCode(code);
+  if (kind === "google") return `https://translate.google.com/translate?u=${alt}`;
+  if (kind === "microsoft") return `https://www.bing.com/translator?a=${alt}`;
+  if (kind === "yandex") return `https://translate.yandex.com/translate?url=${alt}`;
+  return "";
+}
+function publicLink(request, code, kind) {
   const origin = new URL(request.url).origin;
-  // The query suffix mirrors the requested display format. Redirect resolution
-  // always uses the saved destination in D1, not this user-controlled query.
-  return `${origin}/${code}?${wrapForKind(kind, destination)}`;
+  const wrap = wrapForKind(kind, code);
+  // Display-only format: no real destination or UTM data ever appears here.
+  return wrap ? `${origin}/${code}?${wrap}` : `${origin}/${code}`;
 }
 async function cacheLink(env, row) {
   if (!env.LINKS_KV) return;
@@ -73,7 +87,7 @@ async function api(request, env, ctx, url) {
     }
     const row = { code, title, kind, destination_url: destination, enabled: 1 };
     ctx.waitUntil(cacheLink(env, row));
-    return json({ ...row, short_url: publicLink(request, code, destination, kind) }, 201);
+    return json({ ...row, short_url: publicLink(request, code, kind) }, 201);
   }
 
   const match = url.pathname.match(/^\/api\/links\/([A-Z0-9]+)$/);
@@ -89,7 +103,7 @@ async function api(request, env, ctx, url) {
     ).bind(title, kind, destination, match[1]).run();
     if (!result.meta.changes) return json({ error: "Link not found." }, 404);
     ctx.waitUntil(cacheLink(env, { code: match[1], destination_url: destination, enabled: 1 }));
-    return json({ ok: true, code: match[1], short_url: publicLink(request, match[1], destination, kind) });
+    return json({ ok: true, code: match[1], short_url: publicLink(request, match[1], kind) });
   }
 
   if (match && request.method === "PATCH") {
@@ -169,6 +183,7 @@ async function redirect(request, env, ctx, code) {
     ).run().catch(() => {});
     ctx.waitUntil(event);
   }
+  // Redirect always goes to the real saved destination — never the display-only wrap.
   return Response.redirect(row.destination_url, 302);
 }
 
